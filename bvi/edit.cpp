@@ -38,18 +38,22 @@
 
 extern	long    precount;
 
-char contrd[][4] = {"NUL", " ^A", " ^B", " ^C", " ^D", " ^E", " ^F", "BEL",
-					" BS", "TAB", " NL", "HOM", "CLR", " CR", " ^N", " ^O",
-					" ^P", " ^Q", " ^R", " ^S", " ^T", " ^U", " ^V", " ^W",
-					" ^X", " ^Y", " ^Z", "ESC", " FS", " GS", " RS", " US",
-					"DEL" };
-char contru[][4] = {"NUL", "SOH", "STX", "ETX", "EOT", "ENQ", "ACK", "BEL",
-					" BS", " HT", " NL", " VT", " NP", " CR", " SO", " SI",
-					"DLE", "DC1", "DC2", "DC3", "DC4", "NAK", "SYN", "ETB",
-					"CAN", " EM", "SUB", "ESC", " FS", " GS", " RS", " US",
-					"DEL" };
-char tmpbuf[10];
-char linbuf[16384];
+static const std::vector<std::string> contrd = {
+	"NUL", " ^A", " ^B", " ^C", " ^D", " ^E", " ^F", "BEL",
+	" BS", "TAB", " NL", "HOM", "CLR", " CR", " ^N", " ^O",
+	" ^P", " ^Q", " ^R", " ^S", " ^T", " ^U", " ^V", " ^W",
+	" ^X", " ^Y", " ^Z", "ESC", " FS", " GS", " RS", " US",
+	"DEL"
+};
+static const std::vector<std::string> contru = {
+	"NUL", "SOH", "STX", "ETX", "EOT", "ENQ", "ACK", "BEL",
+	" BS", " HT", " NL", " VT", " NP", " CR", " SO", " SI",
+	"DLE", "DC1", "DC2", "DC3", "DC4", "NAK", "SYN", "ETB",
+	"CAN", " EM", "SUB", "ESC", " FS", " GS", " RS", " US",
+	"DEL"
+};
+static char tmpbuf[10];
+static char linbuf[16384];
 bool hl_spat = false;
 
 static  char    getcbuff[BUFFER];
@@ -523,9 +527,9 @@ printline(PTR mempos, int scpos)
 	int		asc_attr[MAXCMD];
 
 	if (mempos > maxpos) {
-		std::strcpy(linbuf, "~         ");
+		std::strncpy(linbuf, "~         ", sizeof linbuf);
 	} else {
-		std::snprintf(linbuf, sizeof(linbuf), addr_form,
+		std::snprintf(linbuf, sizeof linbuf, addr_form,
 			static_cast<long long>(mempos - mem + P(P_OF)));
 	}
 	attrset(color_attr(ColorRole::Address));
@@ -563,12 +567,12 @@ printline(PTR mempos, int scpos)
 
 		int attr;
 		if (mempos + print_pos >= maxpos) {
-			std::strcpy(tmpbuf, "   ");
+			std::strncpy(tmpbuf, "   ", sizeof tmpbuf);
 			cur_ch = ' ';
 			attr = color_attr(ColorRole::Normal);
 		} else {
 			cur_ch = static_cast<unsigned char>(*(mempos + print_pos));
-			std::snprintf(tmpbuf, sizeof(tmpbuf), "%02X ", cur_ch);
+			std::snprintf(tmpbuf, sizeof tmpbuf, "%02X ", cur_ch);
 			attr = in_search ? color_attr(ColorRole::Search)
 				: color_for_byte(cur_ch);
 		}
